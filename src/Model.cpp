@@ -49,3 +49,11 @@ size_t offset) const {
         gpu.writeToBlock(slot, offset + i, static_cast<int>(value % 2001ULL) - 1000);
     }
 }
+
+const std::string& Model::getModelId() const{
+    return modelId;
+}
+
+std::size_t Model::getEmbeddingSize() const{
+    return embeddingSize;
+}

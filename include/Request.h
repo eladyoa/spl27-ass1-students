@@ -1,6 +1,7 @@
 #ifndef REQUEST_H_
 #define REQUEST_H_
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -38,14 +39,44 @@ class GenerativeRequest: public Request{
 private:
     std::string scriptedOutput;
     std::size_t maxOutputTokens;
+    std::vector<std::string> outputTokens;
+    std::size_t processedPromptTokens;
+    std::size_t producedOutputTokens;
+    std::size_t usedBlocksCount;
+    std::vector<std::string> tokenizeScriptedOutput() const;
+    std::vector<std::string> currentSequenceUpToToken(std::size_t tokenIndex) const;
 public:
     GenerativeRequest(int id, const Model& model, int admissionCycle, std::string prompt, std::string scriptedOutput,
     std::size_t maxOutputTokens);
+    std::size_t getNeededMemory(const GPU& gpu) const override;
+    std::size_t getMaxNeededMemory() const override;
+    std::vector<std::string> getCacheableTokens() const override;
+    void allocateOneBlock(GPU& gpu, std::size_t slot) const override;
+    Request* clone(const Model& model) const override;
+    void act(GPU& gpu) override;
+    bool finished() const override;
+    void reserveMemory(GPU& gpu) override;
+    std::string getOutput() const override;
+    std::size_t getNeedToUnreserve() const override;
 };
 
 class EmbeddingRequest: public Request{
+private:
+    std::vector<long long> runningSum;
+    std::size_t processedTokens;
+    std::size_t usedBlocksCount;
 public:
     EmbeddingRequest(int id, const Model& model, int admissionCycle, std::string prompt);
+    std::size_t getNeededMemory(const GPU& gpu) const override;
+    std::size_t getMaxNeededMemory() const override;
+    std::vector<std::string> getCacheableTokens() const override;
+    void allocateOneBlock(GPU& gpu, std::size_t slot) const override;
+    Request* clone(const Model& model) const override;
+    void act(GPU& gpu) override;
+    bool finished() const override;
+    void reserveMemory(GPU& gpu) override;
+    std::string getOutput() const override;
+    std::size_t getNeedToUnreserve() const override;
 };
 
 #endif
