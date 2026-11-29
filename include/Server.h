@@ -41,15 +41,25 @@ class SchedulingPolicy;
 class Server{
 private:
     Config readConfig(std::string configPath) const;
+    void clear();
+    void copyFrom(const Server& other);
+    const Model* findModelById(const std::string& id) const;
 
     std::vector<GPU> gpus;
     std::vector<Model*> models;
     std::vector<Request*> nonSubmittedRequests;
     std::vector<Request*> waitingRequests;
     std::vector<Request*> activeRequests;
+    std::vector<std::size_t> activeRequestGpus;
     SchedulingPolicy* policy;
+    int cycle;
 public:
     Server(std::string configPath);
+    ~Server();
+    Server(const Server& other);
+    Server& operator=(const Server& other);
+    Server(Server&& other) noexcept;
+    Server& operator=(Server&& other) noexcept;
     bool step();
     void serve();
 };

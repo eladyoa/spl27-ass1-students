@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <cctype>
 #include "Model.h"
 #include "GPU.h"
 
@@ -56,4 +57,27 @@ const std::string& Model::getModelId() const{
 
 std::size_t Model::getEmbeddingSize() const{
     return embeddingSize;
+}
+
+Model::Model(const std::string& id, std::size_t embeddingSize)
+    : modelId(id), embeddingSize(embeddingSize) {}
+
+std::vector<std::string> Model::tokenizer(std::string text) const {
+    std::vector<std::string> tokens;
+    std::string current;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        unsigned char ch = static_cast<unsigned char>(text[i]);
+        if (std::isspace(ch)) {
+            if (!current.empty()) {
+                tokens.push_back(current);
+                current.clear();
+            }
+        } else if (std::isalnum(ch)) {
+            current.push_back(static_cast<char>(ch));
+        }
+    }
+    if (!current.empty()) {
+        tokens.push_back(current);
+    }
+    return tokens;
 }
